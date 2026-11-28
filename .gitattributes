@@ -1,2 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Build artefacts: never touch line endings
+*.wasm binary
+*.pck binary
+*.png binary
+*.wav binary
+*.worklet.js text eol=lf
