@@ -1,9 +1,5 @@
-# Auto detect text files and perform LF normalization
-* text=auto
-
-# Build artefacts: never touch line endings
+# Godot Web 构建产物：二进制文件不要做换行/文本处理
 *.wasm binary
 *.pck binary
 *.png binary
-*.wav binary
 *.worklet.js text eol=lf

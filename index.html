@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>ELM TOWN - 榆树镇</title>
+		<title>体素世界 · 10cm 方块原型</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -13,7 +13,7 @@ html, body, #canvas {
 
 body {
 	color: white;
-	background-color: black;
+	background-color: #0d1b23;
 	overflow: hidden;
 	touch-action: none;
 }
@@ -38,7 +38,7 @@ body {
 }
 
 #status {
-	background-color: #060506;
+	background-color: #242424;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -89,12 +89,40 @@ body {
 	text-align: center;
 	z-index: 1;
 }
-		</style>
+		
+	#vx-hint {
+		position: fixed; left: 0; right: 0; bottom: 12%;
+		text-align: center; color: #cfe8d4; pointer-events: none;
+		font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+		text-shadow: 0 2px 12px rgba(0,0,0,.8);
+	}
+	#vx-hint .vx-title { font-size: clamp(24px, 6vw, 46px); font-weight: 700; letter-spacing: .12em; }
+	#vx-hint .vx-sub { font-size: clamp(11px, 2.4vw, 15px); opacity: .8; margin-top: 10px; letter-spacing: .06em; }
+	#vx-hint .vx-tip { font-size: clamp(10px, 2vw, 13px); opacity: .5; margin-top: 22px; }
+	body { touch-action: none; overscroll-behavior: none; }
+	#canvas { touch-action: none; }
+	</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
+		<script>
+	// vx-boot: 清掉旧站 Service Worker，避免老访客看到 ELM TOWN 的缓存
+	if ('serviceWorker' in navigator) {
+		navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()));
+	}
+	window.addEventListener('load', () => {
+		const h = document.getElementById('vx-hint');
+		if (h) { setTimeout(() => { h.style.transition = 'opacity .8s'; h.style.opacity = '0'; }, 1200); }
+	});
+	</script>
 	</head>
 	<body>
+		
+	<div id="vx-hint">
+		<div class="vx-title">体素世界</div>
+		<div class="vx-sub">每个方块 10 厘米 · Godot 4 WebGL 原型</div>
+		<div class="vx-tip">首次加载需要下载约 40MB 引擎，请稍候</div>
+	</div>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -104,14 +132,14 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19096004,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3982184,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -215,17 +243,6 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	<!-- build:sw -->
-		<script>
-			(function () {
-				if (!('serviceWorker' in navigator)) return;
-				var secure = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-				if (!secure) return;
-				window.addEventListener('load', function () {
-					navigator.serviceWorker.register('sw.js?v=4313716c5c321ece').catch(function () {});
-				});
-			})();
-		</script>
-		<!-- /build:sw --></body>
+	</body>
 </html>
 
