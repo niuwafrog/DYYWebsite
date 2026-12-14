@@ -115,6 +115,64 @@ body {
 		if (h) { setTimeout(() => { h.style.transition = 'opacity .8s'; h.style.opacity = '0'; }, 1200); }
 	});
 	</script>
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<meta name="apple-mobile-web-app-title" content="体素世界">
+		<meta name="mobile-web-app-capable" content="yes">
+		<link rel="manifest" href="manifest.json">
+	<script>
+	// vx-debug: 手机上没有 Mac 就打不开 Safari Web Inspector，这里把 console 输出画到页面里
+	(function () {
+		const lines = [];
+		const show = () => new URLSearchParams(location.search).get('debug') === '1';
+		let box = null, visible = false;
+		function ensure() {
+			if (box) return box;
+			box = document.createElement('pre');
+			box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;'
+				+ 'margin:0;padding:8px 10px;background:rgba(0,0,0,.82);color:#b8f0c0;'
+				+ 'font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;z-index:99999;'
+				+ 'pointer-events:none;display:none;';
+			document.body.appendChild(box);
+			return box;
+		}
+		function push(tag, args) {
+			const text = Array.prototype.map.call(args, (a) => {
+				try { return typeof a === 'object' ? JSON.stringify(a) : String(a); } catch (e) { return String(a); }
+			}).join(' ');
+			lines.push(tag + ' ' + text);
+			if (lines.length > 260) lines.shift();
+			const b = ensure();
+			b.textContent = lines.join('
+');
+			b.scrollTop = b.scrollHeight;
+		}
+		['log', 'warn', 'error', 'info'].forEach((k) => {
+			const orig = console[k].bind(console);
+			console[k] = function () { push('[' + k + ']', arguments); orig.apply(null, arguments); };
+		});
+		window.addEventListener('error', (e) => push('[js-error]', [e.message + ' @' + (e.filename || '') + ':' + (e.lineno || '')]));
+		window.addEventListener('unhandledrejection', (e) => push('[promise]', [e.reason]));
+		function toggle() {
+			const b = ensure();
+			visible = !visible;
+			b.style.display = visible ? 'block' : 'none';
+		}
+		window.vx_debug_toggle = toggle;
+		window.addEventListener('load', () => {
+			if (show()) toggle();
+			// 三指连点 3 次切换
+			let taps = 0, t0 = 0;
+			document.addEventListener('touchend', (e) => {
+				if (e.touches.length !== 0) return;
+				const now = Date.now();
+				if (now - t0 > 700) taps = 0;
+				t0 = now;
+				if (++taps >= 3) { taps = 0; toggle(); }
+			}, true);
+		});
+	})();
+	</script>
 	</head>
 	<body>
 		
